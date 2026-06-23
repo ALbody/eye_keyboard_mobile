@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>لوحة مفاتيح تتبع العين</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            direction: rtl;
+            position: fixed;
+        }
+
+        .permission-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 95%;
+            z-index: 1000;
+        }
+
+        .permission-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .permission-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .permission-text {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .permission-steps {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: right;
+        }
+
+        .permission-steps ol {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .permission-steps li {
+            counter-increment: step-counter;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #555;
+            text-align: right;
+            padding-right: 30px;
+            position: relative;
+        }
+
+        .permission-steps li:before {
+            content: counter(step-counter);
+            position: absolute;
+            right: 0;
+            top: 0;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .permission-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .permission-button:active {
+            transform: scale(0.98);
+        }
+
+        .permission-button:hover {
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .permission-button.secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .permission-warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #856404;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .app-header p {
+            font-size: 12px;
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+        }
+
+        .app-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 15px;
+            gap: 15px;
+        }
+
+        .video-section {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .video-section h2 {
+            font-size: 14px;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-badge.error {
+            background: #ff6b6b;
+        }
+
+        .text-section {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .text-section h2 {
+            font-size: 14px;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .text-output {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 80px;
+            font-size: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            color: #333;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .text-output:empty::before {
+            content: 'اكتب هنا...';
+            color: #999;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 70px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            background: #5568d3;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:active {
+            transform: scale(0.95);
+            background: #ee5a52;
+        }
+
+        .keyboard-section {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .keyboard-section h2 {
+            font-size: 14px;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .key {
+            width: 35px;
+            height: 35px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .key:active {
+            background: #f0f0f0;
+            transform: scale(0.95);
+        }
+
+        .key.focused {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .key.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+            animation: keyPress 0.3s ease;
+        }
+
+        @keyframes keyPress {
+            0% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .dwell-timer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: #667eea;
+            width: 0;
+        }
+
+        .key-space {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .key-delete {
+            width: 45px;
+        }
+
+        .key-enter {
+            width: 45px;
+        }
+
+        .info-badge {
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 6px;
+            padding: 10px;
+            color: #1565c0;
+            font-size: 12px;
+            text-align: right;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .key {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
+
+            .key-delete, .key-enter {
+                width: 40px;
+            }
+
+            .app-header h1 {
+                font-size: 20px;
+            }
+
+            .video-container {
+                height: 150px;
+            }
+
+            .text-output {
+                min-height: 70px;
+                font-size: 15px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- شاشة الإذن -->
+<div class="permission-screen" id="permissionScreen">
+    <div class="permission-icon">📹</div>
+    <div class="permission-title">نريد الوصول للكاميرا</div>
+    <div class="permission-text">
+        لكي تعمل لوحة المفاتيح بالعين، نحتاج للوصول لكاميرا هاتفك
+    </div>
+
+    <div class="permission-steps">
+        <ol>
+            <li>اضغط على الزر "السماح بالكاميرا"</li>
+            <li>اختر "السماح" أو "Allow"</li>
+            <li>ابدأ الكتابة بالنظر فقط!</li>
+        </ol>
+    </div>
+
+    <button class="permission-button" onclick="requestCameraPermission()">
+        ✅ السماح بالكاميرا
+    </button>
+    <button class="permission-button secondary" onclick="skipCamera()">
+        ⏭️ تخطي (استخدم اللمس)
+    </button>
+
+    <div class="permission-warning">
+        ⚠️ <strong>ملاحظة:</strong> إذا ضغطت "رفض"، قد تحتاج لإعادة تشغيل المتصفح والسماح مجدداً
+    </div>
+</div>
+
+<!-- تطبيق اللوحة -->
+<div class="app-container" id="appContainer">
+    <div class="app-header">
+        <h1>👀 لوحة مفاتيح تتبع العين</h1>
+        <p>انظر إلى الحرف لمدة 0.8 ثانية</p>
+    </div>
+
+    <div class="app-content">
+        <!-- قسم الفيديو -->
+        <div class="video-section">
+            <h2>📹 كاميرا الويب</h2>
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <div class="status-badge" id="statusBadge">جاهزة</div>
+            </div>
+        </div>
+
+        <!-- قسم النص -->
+        <div class="text-section">
+            <h2>📝 النص</h2>
+            <div class="text-output" id="textOutput"></div>
+            <div class="button-group">
+                <button class="btn btn-danger" onclick="clearText()" title="حذف النص">🗑️</button>
+                <button class="btn btn-primary" onclick="speakText()" title="نطق">🔊</button>
+                <button class="btn btn-primary" onclick="copyText()" title="نسخ">📋</button>
+            </div>
+        </div>
+
+        <!-- قسم لوحة المفاتيح -->
+        <div class="keyboard-section">
+            <h2>⌨️ الأحرف</h2>
+            <div class="info-badge">
+                ✨ انظر للحرف ثم انتظر - سيتحول لأزرق والشريط سيتحرك
+            </div>
+            <div class="keyboard" id="keyboard"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const arabicKeys = [
+        ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح'],
+        ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك'],
+        ['ئ', 'ء', 'ؤ', 'ر', 'لا', 'ى', 'ة', 'و', 'ج', 'د'],
+    ];
+
+    const permissionScreen = document.getElementById('permissionScreen');
+    const appContainer = document.getElementById('appContainer');
+    const video = document.getElementById('video');
+    const statusBadge = document.getElementById('statusBadge');
+    const textOutput = document.getElementById('textOutput');
+
+    let currentFocusedKey = null;
+    let focusStartTime = 0;
+    const DWELL_TIME = 800;
+    let cameraActive = false;
+
+    // إنشاء لوحة المفاتيح
+    function createKeyboard() {
+        const keyboardDiv = document.getElementById('keyboard');
+        keyboardDiv.innerHTML = '';
+
+        arabicKeys.forEach(row => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'key-row';
+
+            row.forEach(char => {
+                const key = document.createElement('button');
+                key.className = 'key';
+                key.textContent = char;
+                key.dataset.char = char;
+                key.addEventListener('click', () => addCharacter(char));
+                rowDiv.appendChild(key);
+            });
+
+            keyboardDiv.appendChild(rowDiv);
+        });
+
+        // صف التحكم
+        const controlRow = document.createElement('div');
+        controlRow.className = 'key-row';
+
+        const spaceKey = document.createElement('button');
+        spaceKey.className = 'key key-space';
+        spaceKey.textContent = 'مسافة';
+        spaceKey.dataset.char = ' ';
+        spaceKey.addEventListener('click', () => addCharacter(' '));
+        controlRow.appendChild(spaceKey);
+
+        const deleteKey = document.createElement('button');
+        deleteKey.className = 'key key-delete btn-danger';
+        deleteKey.textContent = '⌫';
+        deleteKey.addEventListener('click', deleteCharacter);
+        controlRow.appendChild(deleteKey);
+
+        const enterKey = document.createElement('button');
+        enterKey.className = 'key key-enter btn-primary';
+        enterKey.textContent = '↵';
+        enterKey.addEventListener('click', () => addCharacter('\n'));
+        controlRow.appendChild(enterKey);
+
+        keyboardDiv.appendChild(controlRow);
+    }
+
+    function addCharacter(char) {
+        textOutput.textContent += char;
+    }
+
+    function deleteCharacter() {
+        textOutput.textContent = textOutput.textContent.slice(0, -1);
+    }
+
+    function clearText() {
+        if (confirm('هل تريد حذف جميع النصوص؟')) {
+            textOutput.textContent = '';
+        }
+    }
+
+    function copyText() {
+        const text = textOutput.textContent;
+        if (text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ تم النسخ!');
+            });
+        }
+    }
+
+    function speakText() {
+        const text = textOutput.textContent;
+        if (text && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    async function requestCameraPermission() {
+        try {
+            statusBadge.textContent = 'جاري الطلب...';
+            statusBadge.classList.add('error');
+
+            const constraints = {
+                video: {
+                    width: { ideal: 640 },
+                    height: { ideal: 480 },
+                    facingMode: 'user'
+                }
+            };
+
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = stream;
+
+            await new Promise(resolve => {
+                video.onloadedmetadata = () => {
+                    video.play();
+                    resolve();
+                };
+            });
+
+            cameraActive = true;
+            statusBadge.textContent = '✅ جاهزة';
+            statusBadge.classList.remove('error');
+            
+            // إخفاء شاشة الإذن وعرض التطبيق
+            permissionScreen.style.display = 'none';
+            appContainer.style.display = 'flex';
+
+            startTracking();
+        } catch (err) {
+            statusBadge.textContent = '❌ خطأ';
+            statusBadge.classList.add('error');
+            console.error('Camera error:', err);
+
+            let msg = err.message;
+
+            if (location.protocol === 'file:') {
+                msg = 'تم فتح الملف مباشرة بصيغة file://. يجب تشغيله عبر localhost أو HTTPS.';
+            } else if (err.name === 'NotAllowedError') {
+                msg = 'تم رفض إذن الكاميرا. افتح إعدادات المتصفح واسمح بالكاميرا ثم أعد تحميل الصفحة.';
+            } else if (err.name === 'NotFoundError') {
+                msg = 'لا توجد كاميرا متاحة على الجهاز.';
+            } else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                msg = 'المتصفح لا يدعم Camera API.';
+            }
+
+            alert('فشل تفعيل الكاميرا:\n' + msg);
+        }
+    }
+
+    function skipCamera() {
+        // استخدام اللمس والفأرة فقط
+        cameraActive = true;
+        statusBadge.textContent = '⚠️ لمس فقط';
+        statusBadge.classList.add('error');
+        
+        permissionScreen.style.display = 'none';
+        appContainer.style.display = 'flex';
+
+        startTracking();
+    }
+
+    function startTracking() {
+        document.addEventListener('mousemove', trackGaze);
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            trackGaze({ clientX: touch.clientX, clientY: touch.clientY });
+        }, { passive: true });
+    }
+
+    function trackGaze(e) {
+        if (!cameraActive) return;
+
+        const keys = document.querySelectorAll('.key');
+        let closestKey = null;
+        let closestDistance = Infinity;
+
+        keys.forEach(key => {
+            const rect = key.getBoundingClientRect();
+            const keyX = rect.left + rect.width / 2;
+            const keyY = rect.top + rect.height / 2;
+
+            const distance = Math.sqrt(
+                Math.pow(e.clientX - keyX, 2) + Math.pow(e.clientY - keyY, 2)
+            );
+
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closestKey = distance < 120 ? key : null;
+            }
+        });
+
+        if (closestKey) {
+            if (currentFocusedKey === closestKey) {
+                const elapsed = Date.now() - focusStartTime;
+                const progress = Math.min(elapsed / DWELL_TIME, 1);
+
+                let dwellBar = closestKey.querySelector('.dwell-timer');
+                if (!dwellBar) {
+                    dwellBar = document.createElement('div');
+                    dwellBar.className = 'dwell-timer';
+                    closestKey.appendChild(dwellBar);
+                }
+
+                dwellBar.style.width = (progress * 100) + '%';
+
+                if (elapsed >= DWELL_TIME) {
+                    const char = closestKey.dataset.char;
+                    addCharacter(char);
+                    closestKey.classList.add('selected');
+                    setTimeout(() => {
+                        closestKey.classList.remove('selected');
+                    }, 200);
+                    focusStartTime = Date.now();
+                }
+            } else {
+                if (currentFocusedKey) {
+                    currentFocusedKey.classList.remove('focused');
+                    const dwellBar = currentFocusedKey.querySelector('.dwell-timer');
+                    if (dwellBar) dwellBar.remove();
+                }
+
+                currentFocusedKey = closestKey;
+                closestKey.classList.add('focused');
+                focusStartTime = Date.now();
+            }
+        } else {
+            if (currentFocusedKey) {
+                currentFocusedKey.classList.remove('focused');
+                const dwellBar = currentFocusedKey.querySelector('.dwell-timer');
+                if (dwellBar) dwellBar.remove();
+            }
+            currentFocusedKey = null;
+        }
+    }
+
+    // تهيئة البرنامج
+    createKeyboard();
+</script>
+
+</body>
+</html>
